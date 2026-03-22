@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E Moped — Case Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #080A0C;
+    --zinc: #1A1D22;
+    --wire: #2A2E35;
+    --volt: #C8FF00;
+    --volt-dim: #8AAB00;
+    --mid: #6B7280;
+    --light: #E8EAED;
+    --pad: clamp(20px, 5vw, 60px);
+  }
+
+  html, body {
+    min-height: 100%;
+    background: var(--black);
+    color: var(--light);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ── GRAIN ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 100; opacity: 0.6;
+  }
+
+  /* ── AMBIENT GLOW ── */
+  .bg-glow {
+    position: fixed; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 60% 40% at 15% 85%, rgba(200,255,0,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 30% at 85% 20%, rgba(0,220,255,0.05) 0%, transparent 55%),
+      radial-gradient(ellipse 80% 60% at 50% 50%, rgba(200,255,0,0.025) 0%, transparent 70%);
+  }
+
+  /* ── GRID LINES ── */
+  .grid-lines {
+    position: fixed; inset: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(200,255,0,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(200,255,0,0.04) 1px, transparent 1px);
+    background-size: 80px 80px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 100%, black 0%, transparent 70%);
+    animation: grid-drift 20s linear infinite;
+  }
+  @keyframes grid-drift {
+    from { background-position: 0 0, 0 0; }
+    to   { background-position: 0 80px, 80px 0; }
+  }
+
+  /* ════════════════════════════
+     BASE (mobile-first)
+     ════════════════════════════ */
+  main {
+    position: relative; z-index: 10;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    padding: var(--pad);
+    gap: clamp(24px, 5vw, 36px);
+  }
+
+  /* ── TOPBAR ── */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    animation: fade-up 0.8s 0.1s both ease-out;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.05rem;
+    letter-spacing: 0.12em;
+    color: var(--volt);
+  }
+  .logo-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--volt);
+    box-shadow: 0 0 10px var(--volt), 0 0 20px var(--volt);
+    animation: pulse-dot 2s ease-in-out infinite;
+    flex-shrink: 0;
+  }
+  @keyframes pulse-dot {
+    0%,100% { opacity: 1; box-shadow: 0 0 10px var(--volt), 0 0 20px var(--volt); }
+    50%      { opacity: 0.5; box-shadow: 0 0 4px var(--volt); }
+  }
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .back-link {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.63rem;
+    font-weight: 400;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--mid);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .back-link:hover { color: var(--volt); }
+  .back-link svg { transition: transform 0.2s; }
+  .back-link:hover svg { transform: translateX(-3px); }
+
+  .tag {
+    font-size: 0.63rem;
+    font-weight: 300;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--mid);
+    border: 1px solid var(--wire);
+    padding: 5px 12px;
+    border-radius: 100px;
+    white-space: nowrap;
+  }
+
+  /* ── HEADLINE ── */
+  .centre {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    animation: fade-up 0.9s 0.3s both ease-out;
+  }
+  .eyebrow {
+    font-size: 0.68rem;
+    font-weight: 300;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--volt);
+    margin-bottom: 12px;
+  }
+  .headline {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(4.2rem, 22vw, 13rem);
+    line-height: 0.9;
+    letter-spacing: -0.01em;
+    color: var(--light);
+  }
+  .headline em { font-style: normal; color: var(--volt); display: block; }
+
+  /* ── HERO IMAGE ── */
+  .hero-wrap {
+    width: 100%;
+    position: relative;
+    animation: fade-up 1s 0.5s cubic-bezier(0.16,1,0.3,1) both;
+  }
+  .hero-img-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 1px solid var(--wire);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--zinc);
+  }
+
+  /* ══ REPLACE src="" WITH YOUR IMAGE PATH ══ */
+  .hero-img-frame img {
+    width: 100%; height: 100%;
+    object-fit: cover; display: block;
+    opacity: 0.92;
+    transition: opacity 0.4s;
+  }
+  .hero-img-frame img:hover { opacity: 1; }
+
+  /* Placeholder (shows when src is empty or broken) */
+  .hero-placeholder {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 12px; color: var(--mid);
+    pointer-events: none;
+  }
+  .hero-placeholder svg { opacity: 0.3; }
+  .hero-placeholder span {
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    font-weight: 300;
+    text-align: center;
+    padding: 0 16px;
+  }
+
+  /* Volt corner brackets */
+  .hero-img-frame::before,
+  .hero-img-frame::after {
+    content: ''; position: absolute;
+    width: 18px; height: 18px;
+    border-color: var(--volt); border-style: solid;
+    opacity: 0.7; z-index: 2;
+  }
+  .hero-img-frame::before { top: 10px; left: 10px; border-width: 2px 0 0 2px; }
+  .hero-img-frame::after  { bottom: 10px; right: 10px; border-width: 0 2px 2px 0; }
+
+  .hero-tint {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(200,255,0,0.06) 0%, transparent 60%);
+    pointer-events: none; z-index: 1;
+  }
+  .hero-glow {
+    position: absolute;
+    bottom: -16px; left: 50%; transform: translateX(-50%);
+    width: 55%; height: 22px;
+    background: var(--volt); filter: blur(24px);
+    opacity: 0.22; border-radius: 50%;
+    animation: ground-pulse 3s ease-in-out infinite;
+  }
+  @keyframes ground-pulse {
+    0%,100% { opacity: 0.22; width: 55%; }
+    50%      { opacity: 0.1;  width: 40%; }
+  }
+  .hero-caption {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 8px; padding: 0 2px;
+  }
+  .hero-caption span {
+    font-size: 0.6rem; letter-spacing: 0.22em;
+    text-transform: uppercase; color: var(--wire); font-weight: 300;
+  }
+  .hero-caption em { font-style: normal; color: var(--volt); opacity: 0.6; }
+
+  /* ── BOTTOM BAR ── */
+  .bottombar {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding-bottom: clamp(8px, 3vw, 20px);
+    animation: fade-up 0.8s 0.7s both ease-out;
+    margin-top: auto;
+  }
+  .soon-block { display: flex; flex-direction: column; gap: 6px; }
+  .soon-label {
+    font-size: 0.62rem; letter-spacing: 0.3em;
+    text-transform: uppercase; color: var(--mid); font-weight: 300;
+  }
+  .soon-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2rem, 8vw, 3.2rem);
+    letter-spacing: 0.08em; color: var(--light); line-height: 1;
+  }
+  .soon-bar {
+    width: 100%; height: 2px;
+    background: var(--wire); border-radius: 2px;
+    position: relative; overflow: hidden; margin-top: 8px;
+  }
+  .soon-bar-fill {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 0%;
+    background: linear-gradient(to right, var(--volt-dim), var(--volt));
+    border-radius: 2px;
+    animation: bar-fill 3s 1.2s ease-out forwards;
+  }
+  @keyframes bar-fill { to { width: 72%; } }
+  .soon-pct {
+    font-size: 0.62rem; letter-spacing: 0.2em;
+    color: var(--volt); margin-top: 6px; font-weight: 300;
+    opacity: 0; animation: fade-up 0.5s 4.2s both;
+  }
+  .desc-block p {
+    font-size: 0.78rem; line-height: 1.75;
+    color: var(--mid); font-weight: 300; font-style: italic;
+  }
+
+  /* ── SHARED KEYFRAMES ── */
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .bolt {
+    display: inline-block; color: var(--volt);
+    animation: bolt-flicker 4s 2s ease-in-out infinite;
+  }
+  @keyframes bolt-flicker {
+    0%,100%,92% { opacity: 1; }
+    94%          { opacity: 0.2; }
+    96%          { opacity: 1; }
+    98%          { opacity: 0.4; }
+  }
+
+  /* Vertical label — hidden on mobile */
+  .vert-text { display: none; }
+
+  /* ════════════════════════════
+     TABLET  ≥ 600px
+     ════════════════════════════ */
+  @media (min-width: 600px) {
+    .bottombar {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .desc-block { max-width: 260px; text-align: right; flex-shrink: 0; }
+    .hero-img-frame { aspect-ratio: 4 / 3; }
+  }
+
+  /* ════════════════════════════
+     DESKTOP  ≥ 900px
+     ════════════════════════════ */
+  @media (min-width: 900px) {
+    main {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto 1fr auto;
+      grid-template-areas:
+        "topbar topbar"
+        "centre hero"
+        "bottom bottom";
+      column-gap: clamp(24px, 4vw, 60px);
+      min-height: 100svh;
+      align-items: stretch;
+    }
+    .topbar    { grid-area: topbar; align-self: start; }
+    .centre    { grid-area: centre; align-self: center; }
+    .hero-wrap { grid-area: hero; align-self: center; justify-self: end; width: 100%; }
+    .bottombar { grid-area: bottom; align-self: end; padding-bottom: clamp(20px, 4vw, 40px); }
+    .hero-img-frame { aspect-ratio: 4 / 3; }
+    .vert-text {
+      display: block;
+      position: fixed;
+      left: 18px; bottom: 50%;
+      transform: translateY(50%) rotate(-90deg);
+      transform-origin: left center;
+      font-size: 0.58rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--wire);
+      white-space: nowrap;
+      animation: fade-up 0.8s 1s both ease-out;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-glow"></div>
+<div class="grid-lines"></div>
+
+<main>
+
+  <div class="topbar">
+    <div class="logo">
+      <div class="logo-dot"></div>
+      arpitmalik.eng
+    </div>
+    <div class="topbar-right">
+      <!-- Replace href="#" with your portfolio projects section URL -->
+      <a href="https://arpitmalik711.github.io/Portfolio/#projects" class="back-link">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M9 2L4 7L9 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        All Projects
+      </a>
+      <span class="tag">Case Study</span>
+    </div>
+  </div>
+
+  <div class="centre">
+    <p class="eyebrow"><span class="bolt">⚡</span>&nbsp; Urban Electric Mobility</p>
+    <h1 class="headline">CASE<br><em>STUDY</em></h1>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       HERO IMAGE
+       Swap in your own image by changing src="" below:
+         src="your-photo.jpg"
+         src="https://example.com/moped.png"
+       ══════════════════════════════════════════════ -->
+  <div class="hero-wrap">
+    <div class="hero-img-frame">
+
+      <img
+        src="emoped.hero.jpeg"
+        alt="E Moped hero image"
+        onerror="this.style.display='none'"
+      />
+
+      
+
+      <div class="hero-tint"></div>
+    </div>
+    <div class="hero-glow"></div>
+    <div class="hero-caption">
+      <span>E — Moped</span>
+      <em>Hero Visual</em>
+    </div>
+  </div>
+
+  <div class="bottombar">
+    <div class="soon-block">
+      <span class="soon-label">Status</span>
+      <div class="soon-text">Coming Soon</div>
+      <div class="soon-bar"><div class="soon-bar-fill"></div></div>
+      <div class="soon-pct">72% Complete</div>
+    </div>
+    <div class="desc-block">
+      <p>A deep dive into the design, strategy &amp; engineering of an all-electric moped built for the urban commuter.</p>
+    </div>
+  </div>
+
+</main>
+
+<div class="vert-text">© 2026 — arpitmalik.eng</div>
+
+</body>
+</html>
